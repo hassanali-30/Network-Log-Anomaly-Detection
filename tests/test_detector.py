@@ -74,3 +74,27 @@ def test_invalid_destination_ports_are_rejected():
             assert "Invalid destination port" in str(exc)
         else:
             raise AssertionError(f"accepted invalid port: {invalid_port}")
+
+
+def test_normalize_row_rejects_invalid_ports_and_byte_counts():
+    import pytest
+    from network_anomaly_detector import normalize_row
+
+    for row in (
+        {"timestamp": 1, "dst_port": 0},
+        {"timestamp": 1, "dst_port": 65536},
+        {"timestamp": 1, "dst_port": 22.5},
+        {"timestamp": 1, "bytes": -1},
+        {"timestamp": 1, "bytes": 1.5},
+        {"timestamp": 1, "bytes": "nan"},
+    ):
+        with pytest.raises(ValueError):
+            normalize_row(row)
+
+
+def test_normalize_row_accepts_valid_port_and_zero_bytes():
+    from network_anomaly_detector import normalize_row
+
+    event = normalize_row({"timestamp": 1, "dst_port": "443", "bytes": 0})
+    assert event.dst_port == 443
+    assert event.bytes == 0
