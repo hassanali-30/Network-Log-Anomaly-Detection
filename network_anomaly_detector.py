@@ -74,12 +74,23 @@ def normalize_row(row: dict[str, Any]) -> NetworkEvent:
     raw_port = first_value(row, FIELD_ALIASES["dst_port"], "")
     dst_port = None
     if str(raw_port).strip():
-        numeric_port = float(raw_port)
-        if not numeric_port.is_integer() or not 0 <= numeric_port <= 65535:
+        try:
+            numeric_port = float(raw_port)
+        except (TypeError, ValueError) as exc:
+            raise ValueError(f"Invalid destination port: {raw_port}") from exc
+        if not math.isfinite(numeric_port) or not numeric_port.is_integer() or not 1 <= numeric_port <= 65535:
             raise ValueError(f"Invalid destination port: {raw_port}")
         dst_port = int(numeric_port)
     raw_bytes = first_value(row, FIELD_ALIASES["bytes"], 0)
-    byte_count = max(0, int(float(raw_bytes or 0)))
+    try:
+        numeric_bytes = float(raw_bytes or 0)
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f"Invalid byte count: {raw_bytes}") from exc
+    if not math.isfinite(numeric_bytes) or not numeric_bytes.is_integer() or numeric_bytes < 0:
+        raise ValueError(f"Invalid byte count: {raw_bytes}")
+    byte_count = int(numeric_bytes)
+    if not math.isfinite(timestamp):
+        raise ValueError("Invalid timestamp: value must be finite")
     return NetworkEvent(
         timestamp=timestamp,
         src_ip=src_ip,
