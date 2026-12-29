@@ -14,4 +14,4 @@ ml = ["scikit-learn>=1.4,<2"]
 test = ["pytest>=8,<9"]
 
 [project.scripts]
-network-anomaly-detector = "network_anomaly_detector:main"
+network-anomaly-detector-gui = "network_anomaly_gui:main"
